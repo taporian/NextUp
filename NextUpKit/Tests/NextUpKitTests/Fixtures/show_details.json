@@ -1,0 +1,34 @@
+{
+  "id": 125988,
+  "name": "Silo",
+  "poster_path": "/dABgh9m8Ath3rTbcyoOnwmuUAKR.jpg",
+  "status": "Returning Series",
+  "networks": [
+    {
+      "id": 2552,
+      "name": "Apple TV+",
+      "logo_path": "/4KAy34EHOFqoJgVregysN2AASoL.jpg",
+      "origin_country": ""
+    }
+  ],
+  "next_episode_to_air": {
+    "id": 5551234,
+    "name": "Episode 5",
+    "overview": "Something happens in the silo.",
+    "air_date": "2026-08-06",
+    "episode_number": 5,
+    "season_number": 3,
+    "runtime": 52,
+    "still_path": "/still123.jpg"
+  },
+  "last_episode_to_air": {
+    "id": 5551233,
+    "name": "Episode 4",
+    "overview": "Something already happened.",
+    "air_date": "2026-07-30",
+    "episode_number": 4,
+    "season_number": 3,
+    "runtime": 49,
+    "still_path": "/still122.jpg"
+  }
+}

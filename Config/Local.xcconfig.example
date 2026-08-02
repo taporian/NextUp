@@ -1,0 +1,38 @@
+// Copy this file to `Local.xcconfig` (same folder) and fill in your own values.
+//
+//     cp Config/Local.xcconfig.example Config/Local.xcconfig
+//
+// `Local.xcconfig` is gitignored. Without it the build fails at code signing with an
+// empty development team — that failure means you skipped this step.
+
+// ---------------------------------------------------------------------------
+// REQUIRED — your Apple Developer Team ID.
+//
+// Find it in Xcode: Settings > Accounts > select your Apple ID > the "Team ID"
+// column, or at developer.apple.com/account under Membership Details.
+// A free Apple ID works; you do not need a paid developer account to build locally.
+// ---------------------------------------------------------------------------
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+
+// ---------------------------------------------------------------------------
+// REQUIRED — App Group shared between the app and its widget extension.
+//
+// On macOS (unlike iOS) this MUST start with your team ID, or the sandbox silently
+// denies access and the widget renders empty. Keeping $(DEVELOPMENT_TEAM) below
+// handles that for you; change only the reverse-DNS part after "group.".
+// ---------------------------------------------------------------------------
+APP_GROUP_ID = $(DEVELOPMENT_TEAM).group.com.yourname.NextUp.shared
+
+// ---------------------------------------------------------------------------
+// OPTIONAL — only needed for Google Drive sync. Leave the placeholder if you
+// aren't using it; everything else works without it.
+//
+// This is your OAuth client ID with the parts reversed. Google shows it as
+// REVERSED_CLIENT_ID when you create an "iOS" OAuth client. If your client ID is
+//     123456789-abcdef.apps.googleusercontent.com
+// then this value is
+//     com.googleusercontent.apps.123456789-abcdef
+//
+// See the "Google Drive sync" section of README.md for the full walkthrough.
+// ---------------------------------------------------------------------------
+GOOGLE_REVERSED_CLIENT_ID = com.googleusercontent.apps.YOUR_CLIENT_ID

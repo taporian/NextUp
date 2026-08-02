@@ -1,0 +1,38 @@
+import Foundation
+import SwiftData
+
+/// The local, on-device list of shows the user tracks. Since there is no free
+/// write-sync API to any tracker, this is the app's actual source of truth —
+/// seeded by importing a Showly export and maintained manually afterward.
+@Model
+public final class TrackedShow {
+    @Attribute(.unique) public var tmdbId: Int
+    public var title: String
+    public var dateAdded: Date
+
+    public var posterPath: String?
+    public var status: String?
+    public var networkName: String?
+    public var lastRefreshedAt: Date?
+
+    public var nextEpisodeName: String?
+    public var nextEpisodeAirDate: String?
+    public var nextEpisodeSeason: Int?
+    public var nextEpisodeNumber: Int?
+    public var nextEpisodeStillPath: String?
+
+    /// The most recently aired episode. Kept so the timeline can reach back a day —
+    /// TMDB's `next_episode_to_air` is strictly future, so without this an episode
+    /// vanishes the moment it airs.
+    public var lastEpisodeName: String?
+    public var lastEpisodeAirDate: String?
+    public var lastEpisodeSeason: Int?
+    public var lastEpisodeNumber: Int?
+    public var lastEpisodeStillPath: String?
+
+    public init(tmdbId: Int, title: String, dateAdded: Date = Date()) {
+        self.tmdbId = tmdbId
+        self.title = title
+        self.dateAdded = dateAdded
+    }
+}

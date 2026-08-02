@@ -1,0 +1,564 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0DA97622C0870077D10F106B /* WidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14E43EBC7A0535D1AB427546 /* WidgetView.swift */; };
+		525677547DFD996C91D545CA /* NextUpWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F482BD029AF2C0E43925170 /* NextUpWidgetBundle.swift */; };
+		8FB642AA71F6264C7DEAFEB6 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = E0FBDE73AF19E3C2464E0075 /* Kingfisher */; };
+		9D4934159C28BBF95E1B6AB6 /* NextUpWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8802B37CB500C2C34481F42 /* NextUpWidget.swift */; };
+		A10C4906B8F90384B1C69B8C /* NextUpWidget.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 77C736F3921960C5201AEAF3 /* NextUpWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A99A0F6E4479073224DD6246 /* NextUpKit in Frameworks */ = {isa = PBXBuildFile; productRef = E7CA8A6E9F4F1D91709374DE /* NextUpKit */; };
+		C94989048EB66AB893470786 /* NextUpKit in Frameworks */ = {isa = PBXBuildFile; productRef = 986EBED488408A46E6608C06 /* NextUpKit */; };
+		FD2967B3A2927D7E9DE00BCD /* Provider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 565B15750A157F790EDA3DE9 /* Provider.swift */; };
+		FF6BE0F977E98288E4A28A00 /* WidgetEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8BB0C7BA69BCF505AA01B32 /* WidgetEntry.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		27EDB1C64893C29E730FAB34 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 831C3EB5301D9D2C001A2D8E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9ED94029F69A1ADA2C7F2421;
+			remoteInfo = NextUpWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		FB04432C9347113B386674A2 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10C4906B8F90384B1C69B8C /* NextUpWidget.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A1B2C3D40000000000000001 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Local.xcconfig; path = Config/Local.xcconfig; sourceTree = "<group>"; };
+		14E43EBC7A0535D1AB427546 /* WidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetView.swift; sourceTree = "<group>"; };
+		447E36322947551AC5B540A2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		4C25F2094803088F247732ED /* NextUpWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NextUpWidget.entitlements; sourceTree = "<group>"; };
+		565B15750A157F790EDA3DE9 /* Provider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Provider.swift; sourceTree = "<group>"; };
+		6F482BD029AF2C0E43925170 /* NextUpWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextUpWidgetBundle.swift; sourceTree = "<group>"; };
+		77C736F3921960C5201AEAF3 /* NextUpWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NextUpWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		831C3EBD301D9D2C001A2D8E /* NextUp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NextUp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A8802B37CB500C2C34481F42 /* NextUpWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NextUpWidget.swift; sourceTree = "<group>"; };
+		F8BB0C7BA69BCF505AA01B32 /* WidgetEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetEntry.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		831C3EBF301D9D2C001A2D8E /* NextUp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = NextUp;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		831C3EBA301D9D2C001A2D8E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8FB642AA71F6264C7DEAFEB6 /* Kingfisher in Frameworks */,
+				A99A0F6E4479073224DD6246 /* NextUpKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DA78B838E2B5B55570104332 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C94989048EB66AB893470786 /* NextUpKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		4A4BC99FF4B4F4C1336A0972 /* NextUpWidget */ = {
+			isa = PBXGroup;
+			children = (
+				6F482BD029AF2C0E43925170 /* NextUpWidgetBundle.swift */,
+				A8802B37CB500C2C34481F42 /* NextUpWidget.swift */,
+				565B15750A157F790EDA3DE9 /* Provider.swift */,
+				F8BB0C7BA69BCF505AA01B32 /* WidgetEntry.swift */,
+				14E43EBC7A0535D1AB427546 /* WidgetView.swift */,
+				447E36322947551AC5B540A2 /* Info.plist */,
+				4C25F2094803088F247732ED /* NextUpWidget.entitlements */,
+			);
+			path = NextUpWidget;
+			sourceTree = "<group>";
+		};
+		831C3EB4301D9D2C001A2D8E = {
+			isa = PBXGroup;
+			children = (
+				A1B2C3D40000000000000001 /* Local.xcconfig */,
+				831C3EBF301D9D2C001A2D8E /* NextUp */,
+				4A4BC99FF4B4F4C1336A0972 /* NextUpWidget */,
+				831C3EBE301D9D2C001A2D8E /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		831C3EBE301D9D2C001A2D8E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				831C3EBD301D9D2C001A2D8E /* NextUp.app */,
+				77C736F3921960C5201AEAF3 /* NextUpWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		831C3EBC301D9D2C001A2D8E /* NextUp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 831C3EC8301D9D2D001A2D8E /* Build configuration list for PBXNativeTarget "NextUp" */;
+			buildPhases = (
+				831C3EB9301D9D2C001A2D8E /* Sources */,
+				831C3EBA301D9D2C001A2D8E /* Frameworks */,
+				831C3EBB301D9D2C001A2D8E /* Resources */,
+				FB04432C9347113B386674A2 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				31DD2189FB73DA03D7DBD99F /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				831C3EBF301D9D2C001A2D8E /* NextUp */,
+			);
+			name = NextUp;
+			packageProductDependencies = (
+				E0FBDE73AF19E3C2464E0075 /* Kingfisher */,
+				E7CA8A6E9F4F1D91709374DE /* NextUpKit */,
+			);
+			productName = NextUp;
+			productReference = 831C3EBD301D9D2C001A2D8E /* NextUp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9ED94029F69A1ADA2C7F2421 /* NextUpWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9BE6A9539A751FE5093FAD2A /* Build configuration list for PBXNativeTarget "NextUpWidget" */;
+			buildPhases = (
+				B034B22E77F504F7D27E6654 /* Sources */,
+				DA78B838E2B5B55570104332 /* Frameworks */,
+				C81FB8401E9676E9835E477A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NextUpWidget;
+			packageProductDependencies = (
+				986EBED488408A46E6608C06 /* NextUpKit */,
+			);
+			productName = NextUpWidget;
+			productReference = 77C736F3921960C5201AEAF3 /* NextUpWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		831C3EB5301D9D2C001A2D8E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					831C3EBC301D9D2C001A2D8E = {
+						CreatedOnToolsVersion = 26.2;
+					};
+					9ED94029F69A1ADA2C7F2421 = {
+						CreatedOnToolsVersion = 26.2;
+					};
+				};
+			};
+			buildConfigurationList = 831C3EB8301D9D2C001A2D8E /* Build configuration list for PBXProject "NextUp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 831C3EB4301D9D2C001A2D8E;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C3D4CBEF26C4E244627A8FEC /* XCRemoteSwiftPackageReference "Kingfisher" */,
+				728AAE4484BC99636D2D5729 /* XCLocalSwiftPackageReference "NextUpKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 831C3EBE301D9D2C001A2D8E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				831C3EBC301D9D2C001A2D8E /* NextUp */,
+				9ED94029F69A1ADA2C7F2421 /* NextUpWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		831C3EBB301D9D2C001A2D8E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C81FB8401E9676E9835E477A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		831C3EB9301D9D2C001A2D8E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B034B22E77F504F7D27E6654 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				525677547DFD996C91D545CA /* NextUpWidgetBundle.swift in Sources */,
+				9D4934159C28BBF95E1B6AB6 /* NextUpWidget.swift in Sources */,
+				FD2967B3A2927D7E9DE00BCD /* Provider.swift in Sources */,
+				FF6BE0F977E98288E4A28A00 /* WidgetEntry.swift in Sources */,
+				0DA97622C0870077D10F106B /* WidgetView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		31DD2189FB73DA03D7DBD99F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9ED94029F69A1ADA2C7F2421 /* NextUpWidget */;
+			targetProxy = 27EDB1C64893C29E730FAB34 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		831C3EC6301D9D2D001A2D8E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1B2C3D40000000000000001 /* Local.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		831C3EC7301D9D2D001A2D8E /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A1B2C3D40000000000000001 /* Local.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		831C3EC9301D9D2D001A2D8E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = NextUp/NextUp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NextUp/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NextUp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		831C3ECA301D9D2D001A2D8E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = NextUp/NextUp.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_PREVIEWS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NextUp/Info.plist;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NextUp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				REGISTER_APP_GROUPS = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		CB2BC0E09E4F39C04821E24D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NextUpWidget/NextUpWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NextUpWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NextUp.NextUpWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		F1F4E73B5E29FD1AE4D94858 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NextUpWidget/NextUpWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = NextUpWidget/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.NextUp.NextUpWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		831C3EB8301D9D2C001A2D8E /* Build configuration list for PBXProject "NextUp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				831C3EC6301D9D2D001A2D8E /* Debug */,
+				831C3EC7301D9D2D001A2D8E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		831C3EC8301D9D2D001A2D8E /* Build configuration list for PBXNativeTarget "NextUp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				831C3EC9301D9D2D001A2D8E /* Debug */,
+				831C3ECA301D9D2D001A2D8E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9BE6A9539A751FE5093FAD2A /* Build configuration list for PBXNativeTarget "NextUpWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F1F4E73B5E29FD1AE4D94858 /* Debug */,
+				CB2BC0E09E4F39C04821E24D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		728AAE4484BC99636D2D5729 /* XCLocalSwiftPackageReference "NextUpKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = NextUpKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		C3D4CBEF26C4E244627A8FEC /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		986EBED488408A46E6608C06 /* NextUpKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 728AAE4484BC99636D2D5729 /* XCLocalSwiftPackageReference "NextUpKit" */;
+			productName = NextUpKit;
+		};
+		E0FBDE73AF19E3C2464E0075 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C3D4CBEF26C4E244627A8FEC /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		E7CA8A6E9F4F1D91709374DE /* NextUpKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 728AAE4484BC99636D2D5729 /* XCLocalSwiftPackageReference "NextUpKit" */;
+			productName = NextUpKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 831C3EB5301D9D2C001A2D8E /* Project object */;
+}
