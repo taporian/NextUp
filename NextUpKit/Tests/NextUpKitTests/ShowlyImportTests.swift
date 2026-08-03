@@ -76,16 +76,46 @@ struct ShowlyImportTests {
         #expect(Set(tracked.map(\.tmdbId)) == [1, 3])
     }
 
-    @Test func emptierExportRemovesEverything() throws {
+    /// Import removes anything absent from the file, which makes a bad file destructive:
+    /// an empty (or unrelated) JSON would read as "tracks nothing" and wipe the list.
+    /// It's rejected before anything is written instead.
+    @Test func emptyExportIsRejectedAndChangesNothing() throws {
         let context = try makeInMemoryContext()
         let firstExport = try writeExport(tmdbIds: [(1, "Silo"), (2, "Andor")])
         _ = try ShowlyImportService().importShows(from: firstExport, into: context)
 
         let emptyExport = try writeExport(tmdbIds: [])
-        let result = try ShowlyImportService().importShows(from: emptyExport, into: context)
 
-        #expect(result.removed == 2)
+        #expect(throws: ShowlyImportError.noShowsFound) {
+            try ShowlyImportService().importShows(from: emptyExport, into: context)
+        }
         let tracked = try context.fetch(FetchDescriptor<TrackedShow>())
-        #expect(tracked.isEmpty)
+        #expect(tracked.count == 2)
+    }
+
+    @Test func jsonThatIsntAShowlyExportIsRejected() throws {
+        let context = try makeInMemoryContext()
+        let seeded = try writeExport(tmdbIds: [(1, "Silo")])
+        _ = try ShowlyImportService().importShows(from: seeded, into: context)
+
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        try #"{"movies": [{"title": "Dune"}]}"#.write(to: url, atomically: true, encoding: .utf8)
+
+        #expect(throws: ShowlyImportError.notAShowlyExport) {
+            try ShowlyImportService().importShows(from: url, into: context)
+        }
+        #expect(try context.fetch(FetchDescriptor<TrackedShow>()).count == 1)
+    }
+
+    @Test func entriesMissingIdsOrTitlesAreIgnored() throws {
+        let context = try makeInMemoryContext()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
+        let json = #"{"shows": {"cH": [{"tmId": 0, "t": "No Id"}, {"tmId": 5, "t": ""}, {"tmId": 7, "t": "Real Show"}]}}"#
+        try json.write(to: url, atomically: true, encoding: .utf8)
+
+        let result = try ShowlyImportService().importShows(from: url, into: context)
+
+        #expect(result.added == 1)
+        #expect(try context.fetch(FetchDescriptor<TrackedShow>()).map(\.tmdbId) == [7])
     }
 }

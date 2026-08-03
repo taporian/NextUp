@@ -17,4 +17,10 @@ extension Endpoint {
     public static func tvShowDetails(tmdbId: Int) -> Endpoint {
         Endpoint(path: "/3/tv/\(tmdbId)")
     }
+
+    /// TMDB `/tv/{id}/external_ids` — used to get the TVDB id, which is how a show is
+    /// matched to TVmaze for its air time.
+    public static func tvShowExternalIds(tmdbId: Int) -> Endpoint {
+        Endpoint(path: "/3/tv/\(tmdbId)/external_ids")
+    }
 }

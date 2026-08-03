@@ -15,6 +15,15 @@ public final class TrackedShow {
     public var networkName: String?
     public var lastRefreshedAt: Date?
 
+    /// Broadcast slot, from TVmaze — the air time TMDB never provides. Both are nil for
+    /// shows with no real broadcast time (most streaming), in which case air dates stay
+    /// plain calendar days. `airScheduleCheckedAt` records the last lookup attempt,
+    /// successful or not, so a show without a time isn't re-queried on every refresh.
+    public var tvdbId: Int?
+    public var airTime: String?
+    public var airTimeZone: String?
+    public var airScheduleCheckedAt: Date?
+
     public var nextEpisodeName: String?
     public var nextEpisodeAirDate: String?
     public var nextEpisodeSeason: Int?

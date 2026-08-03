@@ -24,7 +24,7 @@ public enum WidgetSnapshotBuilder {
         var rest: [UpcomingEpisode] = []
 
         for episode in sorted {
-            guard let airDate = episode.episode.airDateValue else { continue }
+            guard let airDate = episode.airDateValue else { continue }
             if DayBucket.bucket(for: airDate, now: now) == .yesterday {
                 yesterday.append(episode)
             } else {

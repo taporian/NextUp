@@ -22,12 +22,16 @@ public struct WidgetEpisode: Codable, Identifiable, Sendable {
     public let episodeNumber: Int
     public let episodeName: String?
     public let airDate: String
+    /// The show's broadcast slot, carried so the widget resolves air dates exactly as
+    /// the app does. Optional, and absent for shows with no real broadcast time.
+    public let airTime: String?
+    public let airTimeZone: String?
     /// Poster bytes travel inside the snapshot: a widget renders synchronously and
     /// cannot await a network image, so the containing app pre-fetches a small
     /// thumbnail for it.
     public let posterData: Data?
 
-    public init(id: Int, showName: String, posterPath: String?, networkName: String?, seasonNumber: Int, episodeNumber: Int, episodeName: String?, airDate: String, posterData: Data? = nil) {
+    public init(id: Int, showName: String, posterPath: String?, networkName: String?, seasonNumber: Int, episodeNumber: Int, episodeName: String?, airDate: String, airTime: String? = nil, airTimeZone: String? = nil, posterData: Data? = nil) {
         self.id = id
         self.showName = showName
         self.posterPath = posterPath
@@ -36,15 +40,27 @@ public struct WidgetEpisode: Codable, Identifiable, Sendable {
         self.episodeNumber = episodeNumber
         self.episodeName = episodeName
         self.airDate = airDate
+        self.airTime = airTime
+        self.airTimeZone = airTimeZone
         self.posterData = posterData
     }
 
     public func withPosterData(_ data: Data?) -> WidgetEpisode {
-        WidgetEpisode(id: id, showName: showName, posterPath: posterPath, networkName: networkName, seasonNumber: seasonNumber, episodeNumber: episodeNumber, episodeName: episodeName, airDate: airDate, posterData: data)
+        WidgetEpisode(id: id, showName: showName, posterPath: posterPath, networkName: networkName, seasonNumber: seasonNumber, episodeNumber: episodeNumber, episodeName: episodeName, airDate: airDate, airTime: airTime, airTimeZone: airTimeZone, posterData: data)
     }
 
     public var airDateValue: Date? {
-        JSONDecoding.tmdbDateOnly.date(from: airDate)
+        AirDateResolver.resolve(airDate: airDate, airTime: airTime, timeZoneIdentifier: airTimeZone)
+    }
+
+    public var hasKnownAirTime: Bool {
+        airTime.map { !$0.isEmpty } ?? false
+    }
+
+    /// The air time in the viewer's own timezone, or nil when none is known.
+    public var airTimeText: String? {
+        guard hasKnownAirTime, let airDateValue else { return nil }
+        return airDateValue.formatted(date: .omitted, time: .shortened)
     }
 }
 
@@ -58,7 +74,9 @@ public extension UpcomingEpisode {
             seasonNumber: episode.seasonNumber,
             episodeNumber: episode.episodeNumber,
             episodeName: episode.name,
-            airDate: episode.airDate ?? ""
+            airDate: episode.airDate ?? "",
+            airTime: airTime,
+            airTimeZone: airTimeZone
         )
     }
 }
@@ -70,6 +88,6 @@ public extension WidgetEpisode {
         let networks = networkName.map { [Network(id: 0, name: $0, logoPath: nil, originCountry: nil)] } ?? []
         let show = Show(id: id, name: showName, posterPath: posterPath, status: nil, networks: networks, nextEpisodeToAir: nil, lastEpisodeToAir: nil)
         let episode = Episode(id: id, name: episodeName, overview: nil, airDate: airDate, episodeNumber: episodeNumber, seasonNumber: seasonNumber, runtime: nil, stillPath: nil)
-        return UpcomingEpisode(show: show, episode: episode)
+        return UpcomingEpisode(show: show, episode: episode, airTime: airTime, airTimeZone: airTimeZone)
     }
 }

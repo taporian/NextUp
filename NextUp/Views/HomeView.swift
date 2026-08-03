@@ -6,7 +6,10 @@ struct HomeView: View {
     @Query(sort: \TrackedShow.dateAdded) private var trackedShows: [TrackedShow]
     @Environment(\.modelContext) private var modelContext
 
-    @State private var viewModel = HomeViewModel(tmdbService: AppEnvironment.tmdbService)
+    @State private var viewModel = HomeViewModel(
+        tmdbService: AppEnvironment.tmdbService,
+        airScheduleService: AppEnvironment.airScheduleService
+    )
     @State private var isSettingsPresented = false
     @State private var isListRevealed = false
     @State private var isManualRefreshing = false

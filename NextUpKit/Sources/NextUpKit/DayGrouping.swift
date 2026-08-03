@@ -62,7 +62,7 @@ public enum DayGrouping {
         var groups: [DayGroup] = []
 
         for episode in sortedEpisodes {
-            guard let airDate = episode.episode.airDateValue else { continue }
+            guard let airDate = episode.airDateValue else { continue }
             let bucket = DayBucket.bucket(for: airDate, now: now, calendar: calendar)
 
             if let last = groups.last, last.bucket == bucket {

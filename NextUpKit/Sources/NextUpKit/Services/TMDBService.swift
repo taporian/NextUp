@@ -23,7 +23,7 @@ public struct TMDBService: Sendable {
             guard let show = fetched[tracked.tmdbId] else { continue }
             apply(show, to: tracked)
             if let next = show.nextEpisodeToAir {
-                upcoming.append(UpcomingEpisode(show: show, episode: next))
+                upcoming.append(UpcomingEpisode(show: show, episode: next, airTime: tracked.airTime, airTimeZone: tracked.airTimeZone))
             }
         }
 

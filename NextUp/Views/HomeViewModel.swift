@@ -18,10 +18,12 @@ final class HomeViewModel {
     private(set) var hasLoadedCache = false
 
     private let tmdbService: TMDBService
+    private let airScheduleService: AirScheduleService
     private static let lastRefreshedAtKey = "homeLastRefreshedAt"
 
-    init(tmdbService: TMDBService) {
+    init(tmdbService: TMDBService, airScheduleService: AirScheduleService) {
         self.tmdbService = tmdbService
+        self.airScheduleService = airScheduleService
         self.lastRefreshedAt = UserDefaults.standard.object(forKey: Self.lastRefreshedAtKey) as? Date
     }
 
@@ -44,6 +46,10 @@ final class HomeViewModel {
             return
         }
         if showsProgress { isLoading = true }
+        // Broadcast slots first: they decide which local day an episode lands on, so
+        // resolving them before the TMDB pass keeps grouping right on the same refresh.
+        // Cached per show and rarely re-checked, so this is usually a no-op.
+        await airScheduleService.refreshSchedules(for: trackedShows)
         _ = await tmdbService.refreshUpcomingEpisodes(for: trackedShows)
         rebuildDayGroups(from: trackedShows)
         await WidgetService.refreshSnapshot(from: trackedShows)
@@ -57,7 +63,7 @@ final class HomeViewModel {
         let calendar = Calendar.current
         let startOfToday = calendar.startOfDay(for: Date())
         let firstCurrentOrFuture = dayGroups.first { group in
-            guard let airDate = group.episodes.first?.episode.airDateValue else { return false }
+            guard let airDate = group.episodes.first?.airDateValue else { return false }
             return calendar.startOfDay(for: airDate) >= startOfToday
         }
         return (firstCurrentOrFuture ?? dayGroups.first)?.id

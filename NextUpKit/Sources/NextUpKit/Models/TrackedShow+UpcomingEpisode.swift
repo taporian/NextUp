@@ -19,6 +19,6 @@ public extension TrackedShow {
         let networks = networkName.map { [Network(id: 0, name: $0, logoPath: nil, originCountry: nil)] } ?? []
         let show = Show(id: tmdbId, name: title, posterPath: posterPath, status: status, networks: networks, nextEpisodeToAir: nil, lastEpisodeToAir: nil)
         let episode = Episode(id: tmdbId, name: name, overview: nil, airDate: airDate, episodeNumber: number, seasonNumber: season, runtime: nil, stillPath: stillPath)
-        return UpcomingEpisode(show: show, episode: episode)
+        return UpcomingEpisode(show: show, episode: episode, airTime: airTime, airTimeZone: airTimeZone)
     }
 }

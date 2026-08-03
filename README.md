@@ -39,7 +39,7 @@ is one I made and can defend.
 A codebase isn't good because of who typed it. It's good because it's structured, the
 boundaries hold, and someone can extend it six months later without breaking things. Here
 that means a real module boundary (the widget is a separate process, so shared logic lives
-in a package that imports no UI framework), 60 tests on the logic actually worth testing,
+in a package that imports no UI framework), 70 tests on the logic actually worth testing,
 regression tests named after the bugs that caused them, and comments that explain *why*
 rather than *what*.
 
@@ -50,7 +50,9 @@ If you want to judge the engineering rather than the typing, those are the place
 ## What it does
 
 - **Upcoming episodes**, grouped by day (Yesterday / Today / Tomorrow / weekday / date),
-  with posters, season/episode numbers, network, and a countdown.
+  with posters, season/episode numbers, network, a countdown, and the local air time.
+- **Correct air times in your timezone.** An HBO show airing Sunday 9pm New York is
+  Monday 4am in Beirut, and it's grouped under Monday — not Sunday.
 - **Opens on today.** The past week sits above; scroll up for it.
 - **A widget** in three sizes. It can't scroll, so it allocates its limited rows by
   usefulness — today first, then tomorrow, then yesterday — rather than just showing the
@@ -64,6 +66,10 @@ If you want to judge the engineering rather than the typing, those are the place
 
 - **[TMDB](https://www.themoviedb.org)** for all schedule data and posters. Free, one
   static API key, no login.
+- **[TVmaze](https://www.tvmaze.com/api)** for one thing TMDB doesn't expose: what *time*
+  a show airs, and in which timezone. Free, no API key, no account. Shows are matched by
+  TVDB id rather than by name, because a name search matches the wrong show often enough
+  to put episodes on the wrong day. Looked up once per show and cached.
 - **A local SwiftData store** for the list of shows you track. There's no free write-sync
   API to any tracker, so this list is the app's own source of truth.
 - **Showly exports** to seed that list. Showly is an Android Trakt client that can export
@@ -258,8 +264,10 @@ Being honest about what isn't finished:
 - **Only Showly's export format is supported.** Nothing else has been tested — see
   [Import format](#where-the-data-comes-from).
 - **You can't add or remove shows in the app yet.** The list comes entirely from an import.
-- **TMDB provides air *dates*, not air *times*.** Episodes on the same day are ordered
-  alphabetically, not chronologically, and nothing can say "airs in 3 hours".
+- **Air times are only known for shows with a real broadcast slot.** TMDB provides dates
+  only, so times come from TVmaze — which has them for broadcast networks but not for
+  streaming services, who drop a batch at once. Those episodes show no time and sort to
+  the front of their day rather than being given an invented one.
 - **Only one upcoming episode per show** is available from TMDB's show endpoint, which also
   caps how far back the "past week" view can reach.
 - No accessibility pass yet, and the UI has only really been exercised in dark mode.

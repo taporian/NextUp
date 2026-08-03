@@ -9,8 +9,8 @@ import Foundation
 
 public extension UpcomingEpisode {
     static func isOrderedBefore(_ lhs: UpcomingEpisode, _ rhs: UpcomingEpisode) -> Bool {
-        let lhsDate = lhs.episode.airDateValue ?? .distantFuture
-        let rhsDate = rhs.episode.airDateValue ?? .distantFuture
+        let lhsDate = lhs.airDateValue ?? .distantFuture
+        let rhsDate = rhs.airDateValue ?? .distantFuture
         if lhsDate != rhsDate { return lhsDate < rhsDate }
         if lhs.show.name != rhs.show.name { return lhs.show.name < rhs.show.name }
         return lhs.show.id < rhs.show.id

@@ -50,7 +50,7 @@ public enum EpisodeTimeline {
         lookbackDays: Int
     ) -> [UpcomingEpisode] {
         let inWindow = recent.filter { episode in
-            guard let airDate = episode.episode.airDateValue else { return false }
+            guard let airDate = episode.airDateValue else { return false }
             return dayOffset(of: airDate, from: now, calendar: calendar) >= -lookbackDays
         }
 

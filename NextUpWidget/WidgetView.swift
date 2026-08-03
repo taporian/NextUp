@@ -96,7 +96,7 @@ private struct CompactWidgetContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WidgetHeader(generatedAt: generatedAt)
-                .padding(.bottom, 4)
+                .padding(.bottom, 2)
 
             ForEach(episodes) { episode in
                 WidgetEpisodeRow(episode: episode)
@@ -106,7 +106,7 @@ private struct CompactWidgetContent: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 6)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 }
@@ -124,11 +124,11 @@ private struct GroupedWidgetContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WidgetHeader(generatedAt: generatedAt)
-                .padding(.bottom, 4)
+                .padding(.bottom, 2)
 
             ForEach(Array(dayGroups.enumerated()), id: \.element.id) { index, group in
                 if index > 0 {
-                    Divider().padding(.vertical, 3)
+                    Divider().padding(.vertical, 2)
                 }
 
                 Text(group.label.uppercased())
@@ -144,8 +144,10 @@ private struct GroupedWidgetContent: View {
 
             Spacer(minLength: 0)
         }
+        // Tight vertical padding on purpose: the full six rows plus their day headers
+        // only just fit, and anything more clipped the "Updated" line off the top.
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 6)
         // Top alignment matters: without it, content taller than the widget is
         // centred and clipped at BOTH ends, silently hiding the first episodes.
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -190,10 +192,20 @@ private struct WidgetEpisodeRow: View {
 
             Spacer(minLength: 4)
 
-            if let airDate = episode.airDateValue {
-                Text(CountdownFormatter.string(for: airDate))
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.secondary)
+            // Stacked in the trailing column rather than under the title: the poster is
+            // taller than the two lines of text beside it, so this costs no extra row
+            // height — and the large widget has none to spare.
+            VStack(alignment: .trailing, spacing: 1) {
+                if let airDate = episode.airDateValue {
+                    Text(CountdownFormatter.string(for: airDate))
+                        .font(.system(size: 10, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+                if let airTimeText = episode.airTimeText {
+                    Text(airTimeText)
+                        .font(.system(size: 9))
+                        .foregroundStyle(.secondary)
+                }
             }
         }
     }
@@ -224,6 +236,13 @@ private struct WidgetPoster: View {
         }
         .frame(width: width, height: height)
         .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        // Every poster is the same size, but dark artwork bleeds into the widget's dark
+        // background and reads as a shorter poster than a light one beside it. A hairline
+        // edge makes the real boundary visible so they scan as uniform.
+        .overlay {
+            RoundedRectangle(cornerRadius: 4, style: .continuous)
+                .strokeBorder(.white.opacity(0.12), lineWidth: 0.5)
+        }
     }
 }
 
