@@ -20,6 +20,8 @@ public final class TrackedShow {
     /// plain calendar days. `airScheduleCheckedAt` records the last lookup attempt,
     /// successful or not, so a show without a time isn't re-queried on every refresh.
     public var tvdbId: Int?
+    /// TVmaze's own id, needed to ask for a single episode's air time.
+    public var tvmazeId: Int?
     public var airTime: String?
     public var airTimeZone: String?
     public var airScheduleCheckedAt: Date?
@@ -29,6 +31,10 @@ public final class TrackedShow {
     public var nextEpisodeSeason: Int?
     public var nextEpisodeNumber: Int?
     public var nextEpisodeStillPath: String?
+    /// The next episode's *own* broadcast time, when it differs from (or confirms) the
+    /// show's usual slot — a special or a schedule move. Cleared whenever the episode
+    /// it belongs to changes, so it can never be applied to the wrong episode.
+    public var nextEpisodeAirTime: String?
 
     /// The most recently aired episode. Kept so the timeline can reach back a day —
     /// TMDB's `next_episode_to_air` is strictly future, so without this an episode
@@ -38,6 +44,7 @@ public final class TrackedShow {
     public var lastEpisodeSeason: Int?
     public var lastEpisodeNumber: Int?
     public var lastEpisodeStillPath: String?
+    public var lastEpisodeAirTime: String?
 
     public init(tmdbId: Int, title: String, dateAdded: Date = Date()) {
         self.tmdbId = tmdbId

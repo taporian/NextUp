@@ -51,6 +51,9 @@ final class HomeViewModel {
         // Cached per show and rarely re-checked, so this is usually a no-op.
         await airScheduleService.refreshSchedules(for: trackedShows)
         _ = await tmdbService.refreshUpcomingEpisodes(for: trackedShows)
+        // Then each nearby episode's own time, which needs the dates TMDB just stored:
+        // a special or a moved slot otherwise shows the show's usual time.
+        await airScheduleService.refreshEpisodeTimes(for: trackedShows)
         rebuildDayGroups(from: trackedShows)
         await WidgetService.refreshSnapshot(from: trackedShows)
         lastRefreshedAt = Date()

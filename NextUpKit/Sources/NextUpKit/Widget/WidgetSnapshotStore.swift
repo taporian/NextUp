@@ -25,6 +25,7 @@ public enum WidgetSnapshotStore {
     }
 
     private static let key = "widget_snapshot"
+    private static let trackedShowsKey = "widget_tracked_shows"
 
     public static var sharedDefaults: UserDefaults? {
         guard let appGroupIdentifier else { return nil }
@@ -55,6 +56,22 @@ public enum WidgetSnapshotStore {
 
     public static func clear(defaults: UserDefaults? = sharedDefaults) {
         defaults?.removeObject(forKey: key)
+        defaults?.removeObject(forKey: trackedShowsKey)
+    }
+
+    // MARK: - Tracked shows
+
+    /// The app's tracked shows, published so the widget can refresh without the app.
+    /// Kept separate from the snapshot: the snapshot is only what fits on screen, but a
+    /// refresh has to ask about every show, since any of them can announce an episode.
+    public static func writeTrackedShows(_ records: [TrackedShowRecord], defaults: UserDefaults? = sharedDefaults) {
+        guard let defaults, let data = try? encoder.encode(records) else { return }
+        defaults.set(data, forKey: trackedShowsKey)
+    }
+
+    public static func readTrackedShows(defaults: UserDefaults? = sharedDefaults) -> [TrackedShowRecord]? {
+        guard let defaults, let data = defaults.data(forKey: trackedShowsKey) else { return nil }
+        return try? decoder.decode([TrackedShowRecord].self, from: data)
     }
 
 }

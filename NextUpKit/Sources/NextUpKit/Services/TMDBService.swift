@@ -53,18 +53,32 @@ public struct TMDBService: Sendable {
         tracked.networkName = show.networks.first?.name
         tracked.lastRefreshedAt = Date()
 
+        // An episode's own air time belongs to the episode it was looked up for. Once
+        // TMDB moves on to a different episode, drop it rather than apply it to the
+        // wrong one; the next air-time pass fills it back in.
         let next = show.nextEpisodeToAir
+        if !Self.isSameEpisode(next, airDate: tracked.nextEpisodeAirDate, season: tracked.nextEpisodeSeason, number: tracked.nextEpisodeNumber) {
+            tracked.nextEpisodeAirTime = nil
+        }
+        let last = show.lastEpisodeToAir
+        if !Self.isSameEpisode(last, airDate: tracked.lastEpisodeAirDate, season: tracked.lastEpisodeSeason, number: tracked.lastEpisodeNumber) {
+            tracked.lastEpisodeAirTime = nil
+        }
+
         tracked.nextEpisodeName = next?.name
         tracked.nextEpisodeAirDate = next?.airDate
         tracked.nextEpisodeSeason = next?.seasonNumber
         tracked.nextEpisodeNumber = next?.episodeNumber
         tracked.nextEpisodeStillPath = next?.stillPath
 
-        let last = show.lastEpisodeToAir
         tracked.lastEpisodeName = last?.name
         tracked.lastEpisodeAirDate = last?.airDate
         tracked.lastEpisodeSeason = last?.seasonNumber
         tracked.lastEpisodeNumber = last?.episodeNumber
         tracked.lastEpisodeStillPath = last?.stillPath
+    }
+
+    private static func isSameEpisode(_ episode: Episode?, airDate: String?, season: Int?, number: Int?) -> Bool {
+        episode?.airDate == airDate && episode?.seasonNumber == season && episode?.episodeNumber == number
     }
 }

@@ -30,7 +30,7 @@ struct NextUpWidgetEntryView: View {
     }
 
     private var visibleEpisodes: [WidgetEpisode] {
-        WidgetRowAllocator.select(entry.episodes, rows: episodeLimit, yesterdayCap: yesterdayCap)
+        WidgetRowAllocator.select(entry.episodes, rows: episodeLimit, yesterdayCap: yesterdayCap, now: entry.date)
     }
 
     var body: some View {
@@ -41,11 +41,11 @@ struct NextUpWidgetEntryView: View {
             } else {
                 switch family {
                 case .systemSmall:
-                    SmallWidgetContent(episode: episodes[0])
+                    SmallWidgetContent(episode: episodes[0], now: entry.date)
                 case .systemMedium:
-                    CompactWidgetContent(episodes: episodes, generatedAt: entry.generatedAt)
+                    CompactWidgetContent(episodes: episodes, generatedAt: entry.generatedAt, now: entry.date)
                 default:
-                    GroupedWidgetContent(episodes: episodes, generatedAt: entry.generatedAt)
+                    GroupedWidgetContent(episodes: episodes, generatedAt: entry.generatedAt, now: entry.date)
                 }
             }
         }
@@ -57,6 +57,7 @@ struct NextUpWidgetEntryView: View {
 
 private struct SmallWidgetContent: View {
     let episode: WidgetEpisode
+    let now: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -64,7 +65,7 @@ private struct SmallWidgetContent: View {
                 WidgetPoster(data: episode.posterData, width: 40, height: 60)
                 Spacer(minLength: 0)
                 if let airDate = episode.airDateValue {
-                    Text(CountdownFormatter.string(for: airDate))
+                    Text(CountdownFormatter.string(for: airDate, now: now))
                         .font(.caption2.weight(.bold))
                         .foregroundStyle(.tint)
                 }
@@ -92,6 +93,7 @@ private struct SmallWidgetContent: View {
 private struct CompactWidgetContent: View {
     let episodes: [WidgetEpisode]
     let generatedAt: Date?
+    let now: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -99,7 +101,7 @@ private struct CompactWidgetContent: View {
                 .padding(.bottom, 2)
 
             ForEach(episodes) { episode in
-                WidgetEpisodeRow(episode: episode)
+                WidgetEpisodeRow(episode: episode, now: now)
                     .padding(.vertical, 1)
             }
 
@@ -114,11 +116,12 @@ private struct CompactWidgetContent: View {
 private struct GroupedWidgetContent: View {
     let episodes: [WidgetEpisode]
     let generatedAt: Date?
+    let now: Date
 
     /// Groups the widget episodes directly rather than converting them, so the
     /// embedded poster bytes survive to render time.
     private var dayGroups: [WidgetDayGroup] {
-        WidgetDayGrouping.group(episodes)
+        WidgetDayGrouping.group(episodes, now: now)
     }
 
     var body: some View {
@@ -137,7 +140,7 @@ private struct GroupedWidgetContent: View {
                     .padding(.bottom, 1)
 
                 ForEach(group.episodes) { episode in
-                    WidgetEpisodeRow(episode: episode)
+                    WidgetEpisodeRow(episode: episode, now: now)
                         .padding(.vertical, 1)
                 }
             }
@@ -175,6 +178,9 @@ private struct WidgetHeader: View {
 
 private struct WidgetEpisodeRow: View {
     let episode: WidgetEpisode
+    /// The entry's date, not the clock: WidgetKit renders future entries ahead of
+    /// time, and each must be labelled for the moment it will be shown.
+    let now: Date
 
     var body: some View {
         HStack(spacing: 8) {
@@ -197,7 +203,7 @@ private struct WidgetEpisodeRow: View {
             // height — and the large widget has none to spare.
             VStack(alignment: .trailing, spacing: 1) {
                 if let airDate = episode.airDateValue {
-                    Text(CountdownFormatter.string(for: airDate))
+                    Text(CountdownFormatter.string(for: airDate, now: now))
                         .font(.system(size: 10, weight: .semibold))
                         .foregroundStyle(.secondary)
                 }

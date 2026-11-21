@@ -2,8 +2,9 @@ import WidgetKit
 import NextUpKit
 
 /// Bridges the main app's tracked-show data to the widget extension via the
-/// shared App Group defaults. The widget only ever reads that snapshot — it never
-/// touches SwiftData or the network itself.
+/// shared App Group defaults. The widget never touches SwiftData. It does refresh from
+/// the network on its own, using the tracked-show records published here, so it stays
+/// current when the app isn't running.
 enum WidgetService {
     static let widgetKind = "NextUpWidget"
 
@@ -14,6 +15,7 @@ enum WidgetService {
         let withPosters = await WidgetPosterLoader.attachPosters(to: snapshot)
 
         WidgetSnapshotStore.write(withPosters)
+        WidgetSnapshotStore.writeTrackedShows(trackedShows.map(\.record))
         WidgetCenter.shared.reloadTimelines(ofKind: widgetKind)
     }
 
