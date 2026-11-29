@@ -14,6 +14,16 @@ public actor APIClient {
     }
 
     public func send<T: Decodable>(_ endpoint: Endpoint) async throws -> T {
+        let data = try await data(for: endpoint)
+        do {
+            return try JSONDecoding.tmdb.decode(T.self, from: data)
+        } catch {
+            throw APIError.decoding(error.localizedDescription)
+        }
+    }
+
+    /// The raw response body, for callers that keep TMDB's own JSON on disk.
+    public func data(for endpoint: Endpoint) async throws -> Data {
         guard var components = URLComponents(url: baseURL.appendingPathComponent(endpoint.path), resolvingAgainstBaseURL: false) else {
             throw APIError.invalidResponse
         }
@@ -37,11 +47,6 @@ public actor APIClient {
         guard (200..<300).contains(httpResponse.statusCode) else {
             throw APIError.server(statusCode: httpResponse.statusCode)
         }
-
-        do {
-            return try JSONDecoding.tmdb.decode(T.self, from: data)
-        } catch {
-            throw APIError.decoding(error.localizedDescription)
-        }
+        return data
     }
 }

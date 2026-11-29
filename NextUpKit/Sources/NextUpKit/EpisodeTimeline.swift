@@ -18,13 +18,19 @@ public enum EpisodeTimeline {
 
     public static func episodes(
         for trackedShows: [TrackedShow],
+        history: [Int: [Episode]] = [:],
         now: Date = Date(),
         calendar: Calendar = .current,
         lookbackDays: Int = widgetLookbackDays
     ) -> [UpcomingEpisode] {
-        let recent = trackedShows.compactMap(\.cachedRecentEpisode)
         let upcoming = trackedShows.compactMap(\.cachedUpcomingEpisode)
-        return merge(recent: recent, upcoming: upcoming, now: now, calendar: calendar, lookbackDays: lookbackDays)
+        // The cached last episode comes before its copy in the season history: it can
+        // carry that episode's own air time, which the season list doesn't.
+        let recent = trackedShows.compactMap(\.cachedRecentEpisode)
+        let past = trackedShows.flatMap { show in
+            (history[show.tmdbId] ?? []).compactMap { show.historyEpisode($0) }
+        }
+        return merge(recent: recent, history: past, upcoming: upcoming, now: now, calendar: calendar, lookbackDays: lookbackDays)
     }
 
     public static func episodes(
@@ -44,6 +50,7 @@ public enum EpisodeTimeline {
 
     private static func merge(
         recent: [UpcomingEpisode],
+        history: [UpcomingEpisode] = [],
         upcoming: [UpcomingEpisode],
         now: Date,
         calendar: Calendar,
@@ -53,11 +60,19 @@ public enum EpisodeTimeline {
             guard let airDate = episode.airDateValue else { return false }
             return dayOffset(of: airDate, from: now, calendar: calendar) >= -lookbackDays
         }
+        // Season history is past episodes only. Anything from today on is already
+        // covered by the show's "next" episode, which knows more about it. (The cached
+        // "last" episode is exempt: a US show's latest can land tomorrow, local time.)
+        let historyInWindow = history.filter { episode in
+            guard let airDate = episode.airDateValue else { return false }
+            let offset = dayOffset(of: airDate, from: now, calendar: calendar)
+            return offset >= -lookbackDays && offset <= 0
+        }
 
-        // A show can surface the same episode as both "last aired" and "next to air"
-        // around its air moment; keep one entry per show/season/episode.
+        // A show can surface the same episode as "next to air", "last aired" and in its
+        // season history around its air moment. Keep the first, most specific one.
         var seen: Set<String> = []
-        return (inWindow + upcoming)
+        return (upcoming + inWindow + historyInWindow)
             .filter { seen.insert("\($0.show.id)-\($0.episode.seasonNumber)-\($0.episode.episodeNumber)").inserted }
             .sorted(by: UpcomingEpisode.isOrderedBefore)
     }

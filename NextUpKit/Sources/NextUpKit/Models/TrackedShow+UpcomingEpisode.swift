@@ -24,4 +24,19 @@ public extension TrackedShow {
         let time = episodeAirTime.flatMap { $0.isEmpty ? nil : $0 } ?? airTime
         return UpcomingEpisode(show: show, episode: episode, airTime: time, airTimeZone: airTimeZone)
     }
+
+    /// An episode from the show's season history, paired with this show's cached
+    /// details and usual air slot.
+    func historyEpisode(_ episode: Episode) -> UpcomingEpisode? {
+        guard episode.airDate != nil else { return nil }
+        let networks = networkName.map { [Network(id: 0, name: $0, logoPath: nil, originCountry: nil)] } ?? []
+        let show = Show(id: tmdbId, name: title, posterPath: posterPath, status: status, networks: networks, nextEpisodeToAir: nil, lastEpisodeToAir: nil)
+        return UpcomingEpisode(show: show, episode: episode, airTime: airTime, airTimeZone: airTimeZone)
+    }
+
+    /// Where this show's history starts, or nil if it has never aired an episode.
+    var historyRef: EpisodeHistoryService.ShowRef? {
+        guard let lastEpisodeSeason, lastEpisodeSeason >= 1, let lastEpisodeAirDate else { return nil }
+        return EpisodeHistoryService.ShowRef(tmdbId: tmdbId, latestSeason: lastEpisodeSeason, latestAirDate: lastEpisodeAirDate)
+    }
 }

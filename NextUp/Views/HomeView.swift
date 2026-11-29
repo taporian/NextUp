@@ -11,10 +11,22 @@ struct HomeView: View {
         airScheduleService: AppEnvironment.airScheduleService
     )
     @State private var isSettingsPresented = false
+    /// The episode whose detail sheet is open, if any.
+    @State private var selectedEpisode: UpcomingEpisode?
+    /// The window's size, which the episode sheet scales to.
+    @State private var windowSize: CGSize = .zero
     @State private var isListRevealed = false
     @State private var isManualRefreshing = false
     /// Pending anchor, cancelled and rescheduled while the layout is still settling.
     @State private var anchorTask: Task<Void, Never>?
+    /// Bumped by the toolbar's Today button; the list scrolls to today on each change.
+    @State private var todayRequest = 0
+    /// Keeps the visible rows in place across window resizes and content updates.
+    @State private var anchorKeeper = ScrollAnchorKeeper()
+
+    /// The narrowest and shortest the window can be made while the list and the
+    /// episode sheet still work: about a card's width, and room for a few of them.
+    static let minimumWindowSize = CGSize(width: 360, height: 520)
 
     var body: some View {
         NavigationStack {
@@ -36,6 +48,17 @@ struct HomeView: View {
                         }
                     }
                     ToolbarItemGroup(placement: .primaryAction) {
+                        Button {
+                            todayRequest += 1
+                        } label: {
+                            Label("Jump to Today", systemImage: "scope")
+                        }
+                        .help("Jump to Today (⌘T)")
+                        .handCursor()
+                        .keyboardShortcut("t", modifiers: .command)
+                        .accessibilityIdentifier("todayButton")
+                        .disabled(viewModel.dayGroups.isEmpty)
+
                         RefreshButton(isLoading: viewModel.isLoading || isManualRefreshing) {
                             refreshEverything()
                         }
@@ -44,12 +67,26 @@ struct HomeView: View {
                         } label: {
                             Label("Settings", systemImage: "gearshape")
                         }
+                        .help("Settings")
+                        .handCursor()
+                        .accessibilityIdentifier("settingsButton")
                     }
                 }
                 .sheet(isPresented: $isSettingsPresented) {
                     SettingsView(onShowsChanged: refreshAfterExternalChange)
                 }
+                .sheet(item: $selectedEpisode) { episode in
+                    EpisodeDetailView(upcomingEpisode: episode, windowSize: windowSize)
+                }
         }
+        .frame(minWidth: Self.minimumWindowSize.width, minHeight: Self.minimumWindowSize.height)
+        // ⌘Q closes sheets first: macOS won't quit while one is attached.
+        .onReceive(NotificationCenter.default.publisher(for: .nextUpWillQuit)) { _ in
+            selectedEpisode = nil
+            isSettingsPresented = false
+        }
+        // Tracked continuously, so an open episode sheet follows a window resize.
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { windowSize = $0 }
         .task {
             // Both assignments land in one render pass (no await between them), so the
             // list's first layout is already anchored on today. Scrolling after layout
@@ -107,7 +144,7 @@ struct HomeView: View {
         }
     }
 
-    /// Opens anchored on today rather than at the very top — the past week sits above
+    /// Opens anchored on today rather than at the very top: the past year sits above
     /// and is reached by scrolling up, so the default view is what's next.
     ///
     /// Each day is one scroll target (header included), so anchoring lands with the
@@ -120,22 +157,14 @@ struct HomeView: View {
     private var episodeList: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                // Deliberately eager, not a LazyVStack: a scroll target has to already
-                // exist to be scrolled to, so with lazy rows the anchor can only land a
-                // frame *after* layout — visibly sliding from the top of the past week
-                // down to today. Eager layout anchors on the first pass. The list is a
-                // couple of weeks of episodes, small enough to build upfront.
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(viewModel.dayGroups) { group in
-                        VStack(alignment: .leading, spacing: 8) {
-                            SectionHeader(title: group.bucket.label)
-                            ForEach(group.episodes) { episode in
-                                EpisodeCard(upcomingEpisode: episode)
-                            }
-                        }
-                        .id(group.id)
-                    }
-                }
+                // Lazy: the list holds a year of episodes (hundreds of cards), and
+                // building them all upfront froze the app for over a second. The whole
+                // year is always there, so going back is plain scrolling. Nothing is
+                // ever inserted above what you're looking at, which is what made the old
+                // "Earlier" link flash and wiggle. The launch anchor lands while the list
+                // is still hidden (see `isListRevealed`), so a lazy layout that settles
+                // over a few passes is never seen.
+                LazyVStack(alignment: .leading, spacing: 8) { listRows() }
                 .padding()
                 // Anchoring has to wait for the content to have a real height.
                 // `onAppear` fires before the scroll view has any geometry, and a
@@ -161,6 +190,75 @@ struct HomeView: View {
             .refreshable {
                 await viewModel.refresh(trackedShows: trackedShows)
             }
+            // A lazy list re-estimates row heights on resize, and when rows change, and
+            // would jump. Put the row that was at the top back where it was.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { anchorKeeper.recordViewport(height: $0) }
+            // The anchor is taken only from a real scroll: the offset moved while the
+            // view's size and content stayed the same. A resize, or rows being added,
+            // move the offset too, and taking the anchor then saved the jumped spot.
+            .onScrollGeometryChange(for: ScrollGeometry.self) { $0 } action: { old, new in
+                guard isListRevealed, old.containerSize == new.containerSize, old.contentSize == new.contentSize,
+                      old.contentOffset != new.contentOffset else { return }
+                anchorKeeper.capture()
+            }
+            .onScrollPhaseChange { _, newPhase in
+                if isListRevealed, newPhase == .idle { anchorKeeper.capture() }
+            }
+            .onChange(of: windowSize) { restoreAnchor(proxy) }
+            // A refresh or a background history download can add rows above.
+            .onChange(of: viewModel.dayGroups.flatMap { $0.episodes.map(\.id) }) { restoreAnchor(proxy) }
+            .onChange(of: todayRequest) {
+                guard let focusGroupId = viewModel.focusGroupId else { return }
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    proxy.scrollTo(focusGroupId, anchor: .top)
+                }
+                captureAnchorAfterScroll()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func listRows() -> some View {
+        // Headers and cards are siblings, not one block per day: each is its own scroll
+        // target, so the lazy list's position tracking pins the small row at the top
+        // edge rather than a whole day whose top may be off screen and whose height is
+        // still an estimate. A day's header carries the day's id, so scrolling to a
+        // day lands on its header.
+        ForEach(viewModel.dayGroups) { group in
+            SectionHeader(title: group.bucket.label)
+                .accessibilityIdentifier("dayHeader")
+                .modifier(TracksRowFrame(id: group.id, keeper: anchorKeeper))
+                .id(group.id)
+            ForEach(group.episodes) { episode in
+                Button {
+                    selectedEpisode = episode
+                } label: {
+                    EpisodeCard(upcomingEpisode: episode)
+                }
+                .buttonStyle(EpisodeCardButtonStyle())
+                .accessibilityIdentifier("episodeCard")
+                .modifier(TracksRowFrame(id: episode.id, keeper: anchorKeeper))
+                .id(episode.id)
+            }
+        }
+    }
+
+    private func restoreAnchor(_ proxy: ScrollViewProxy) {
+        guard isListRevealed else { return }
+        anchorKeeper.restore(using: proxy)
+        // Once more after the layout settles, for any re-estimate that lands late.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(60))
+            anchorKeeper.restore(using: proxy)
+        }
+    }
+
+    /// The app's own scrolls don't always report a scroll phase, so the anchor is
+    /// taken explicitly once they've landed.
+    private func captureAnchorAfterScroll() {
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(450))
+            anchorKeeper.capture(force: true)
         }
     }
 
@@ -203,6 +301,8 @@ struct HomeView: View {
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) { isListRevealed = true }
+        // The launch anchor is a scroll too; take it as the starting point.
+        captureAnchorAfterScroll()
     }
 
     @ViewBuilder
@@ -247,5 +347,17 @@ struct HomeView: View {
     private func refreshAfterExternalChange() {
         guard let freshlyTrackedShows = try? modelContext.fetch(FetchDescriptor<TrackedShow>()) else { return }
         Task { await viewModel.refresh(trackedShows: freshlyTrackedShows) }
+    }
+}
+
+/// Reports a row's frame in the scroll view to the anchor keeper.
+private struct TracksRowFrame: ViewModifier {
+    let id: String
+    let keeper: ScrollAnchorKeeper
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .scrollView) } action: { keeper.record(row: id, frame: $0) }
+            .onDisappear { keeper.forget(row: id) }
     }
 }

@@ -66,3 +66,33 @@ struct EpisodeCard: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
+
+/// Makes a card read as clickable without decorating it: the pointing-hand cursor, a
+/// faint outline on hover and a slight press, nothing more. The card itself stays exactly as it was.
+struct EpisodeCardButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HoverableCard(isPressed: configuration.isPressed) {
+            configuration.label
+        }
+    }
+
+    private struct HoverableCard<Content: View>: View {
+        let isPressed: Bool
+        @ViewBuilder let content: Content
+        @State private var isHovered = false
+
+        var body: some View {
+            content
+                .overlay {
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .strokeBorder(.primary.opacity(isHovered ? 0.14 : 0), lineWidth: 1)
+                }
+                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                .scaleEffect(isPressed ? 0.99 : 1)
+                .pointerStyle(.link)
+                .animation(.easeOut(duration: 0.12), value: isHovered)
+                .animation(.easeOut(duration: 0.08), value: isPressed)
+                .onHover { isHovered = $0 }
+        }
+    }
+}

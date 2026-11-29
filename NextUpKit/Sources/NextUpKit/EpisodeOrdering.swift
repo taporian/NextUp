@@ -13,7 +13,10 @@ public extension UpcomingEpisode {
         let rhsDate = rhs.airDateValue ?? .distantFuture
         if lhsDate != rhsDate { return lhsDate < rhsDate }
         if lhs.show.name != rhs.show.name { return lhs.show.name < rhs.show.name }
-        return lhs.show.id < rhs.show.id
+        if lhs.show.id != rhs.show.id { return lhs.show.id < rhs.show.id }
+        // A whole season dropped on one day (streaming) reads in episode order.
+        if lhs.episode.seasonNumber != rhs.episode.seasonNumber { return lhs.episode.seasonNumber < rhs.episode.seasonNumber }
+        return lhs.episode.episodeNumber < rhs.episode.episodeNumber
     }
 }
 
@@ -23,6 +26,8 @@ public extension WidgetEpisode {
         let rhsDate = rhs.airDateValue ?? .distantFuture
         if lhsDate != rhsDate { return lhsDate < rhsDate }
         if lhs.showName != rhs.showName { return lhs.showName < rhs.showName }
-        return lhs.id < rhs.id
+        if lhs.id != rhs.id { return lhs.id < rhs.id }
+        if lhs.seasonNumber != rhs.seasonNumber { return lhs.seasonNumber < rhs.seasonNumber }
+        return lhs.episodeNumber < rhs.episodeNumber
     }
 }

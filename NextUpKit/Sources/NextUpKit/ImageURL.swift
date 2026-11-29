@@ -13,6 +13,16 @@ public enum TMDBImage {
 
     public enum StillSize: String {
         case medium = "w300"
+        /// Wide enough for the episode sheet's hero at 2x.
+        case large = "w780"
+    }
+
+    public enum BackdropSize: String {
+        case large = "w1280"
+    }
+
+    public enum ProfileSize: String {
+        case medium = "w185"
     }
 
     public static func posterURL(path: String?, size: PosterSize = .large) -> URL? {
@@ -20,6 +30,14 @@ public enum TMDBImage {
     }
 
     public static func stillURL(path: String?, size: StillSize = .medium) -> URL? {
+        url(forPath: path, size: size.rawValue)
+    }
+
+    public static func backdropURL(path: String?, size: BackdropSize = .large) -> URL? {
+        url(forPath: path, size: size.rawValue)
+    }
+
+    public static func profileURL(path: String?, size: ProfileSize = .medium) -> URL? {
         url(forPath: path, size: size.rawValue)
     }
 

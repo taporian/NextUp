@@ -19,7 +19,10 @@ public struct UpcomingEpisode: Identifiable, Hashable, Sendable {
         self.airTimeZone = airTimeZone
     }
 
-    public var id: Int { episode.id }
+    /// Show, season and episode together. `episode.id` alone isn't unique here: an
+    /// episode rebuilt from a show's cache carries the show's id, so it could collide
+    /// with a real episode id from another show's history.
+    public var id: String { "\(show.id)-\(episode.seasonNumber)-\(episode.episodeNumber)" }
 
     /// Prefer this over `episode.airDateValue` — it accounts for the show's air time and
     /// timezone, so every downstream rule works in the viewer's local time.

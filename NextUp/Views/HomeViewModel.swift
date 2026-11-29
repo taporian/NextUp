@@ -16,9 +16,16 @@ final class HomeViewModel {
     /// with empty groups and no load in flight, flashing "Nothing Upcoming" before
     /// the real list appears.
     private(set) var hasLoadedCache = false
+    /// How many days back the list reaches: the whole year of history kept on disk.
+    /// The list opens on today, and the past is reached by scrolling up.
+    private let lookbackDays = EpisodeHistoryService.maxLookbackDays
+    /// Past episodes per show, read from the season history on disk.
+    private var history: [Int: [Episode]] = [:]
+    private var historyRefresh: Task<Void, Never>?
 
     private let tmdbService: TMDBService
     private let airScheduleService: AirScheduleService
+    private let historyService = AppEnvironment.episodeHistoryService
     private static let lastRefreshedAtKey = "homeLastRefreshedAt"
 
     init(tmdbService: TMDBService, airScheduleService: AirScheduleService) {
@@ -28,7 +35,10 @@ final class HomeViewModel {
     }
 
     /// Paints instantly from each show's last-cached TMDB data, no network call.
+    /// Reads history from disk too, before the first paint: arriving afterwards, it
+    /// would insert episodes above "Today" and shift the list just after it anchored.
     func loadCached(trackedShows: [TrackedShow]) {
+        reloadHistory(for: trackedShows)
         rebuildDayGroups(from: trackedShows)
         hasLoadedCache = true
     }
@@ -57,7 +67,36 @@ final class HomeViewModel {
         rebuildDayGroups(from: trackedShows)
         await WidgetService.refreshSnapshot(from: trackedShows)
         lastRefreshedAt = Date()
+        // In the background, so the sheet for anything in the list opens complete.
+        EpisodeDetailPrefetcher.prefetch(dayGroups.flatMap(\.episodes))
         if showsProgress { isLoading = false }
+        refreshHistoryInBackground(for: trackedShows)
+    }
+
+    /// Downloads season history a year back for any show that needs it. Not awaited:
+    /// the first run is a couple of MB, and nothing on screen should wait for it.
+    private func refreshHistoryInBackground(for trackedShows: [TrackedShow]) {
+        let refs = trackedShows.compactMap(\.historyRef)
+        historyRefresh?.cancel()
+        historyRefresh = Task {
+            await historyService.refresh(refs)
+            guard !Task.isCancelled else { return }
+            reloadHistory(for: trackedShows)
+            rebuildDayGroups(from: trackedShows)
+        }
+    }
+
+    private func reloadHistory(for trackedShows: [TrackedShow]) {
+        let cutoff = EpisodeHistoryService.cutoff(from: Date(), lookbackDays: lookbackDays)
+        var loaded: [Int: [Episode]] = [:]
+        for show in trackedShows {
+            // A show whose latest episode is older than the window has nothing in it.
+            guard let ref = show.historyRef,
+                  let latest = JSONDecoding.tmdbDateOnly.date(from: ref.latestAirDate), latest >= cutoff else { continue }
+            let episodes = historyService.storedEpisodes(for: ref, since: cutoff)
+            if !episodes.isEmpty { loaded[show.tmdbId] = episodes }
+        }
+        history = loaded
     }
 
     /// The group the list should open at: today's, or the next one after it if
@@ -73,7 +112,7 @@ final class HomeViewModel {
     }
 
     private func rebuildDayGroups(from trackedShows: [TrackedShow]) {
-        let episodes = EpisodeTimeline.episodes(for: trackedShows, lookbackDays: EpisodeTimeline.appLookbackDays)
+        let episodes = EpisodeTimeline.episodes(for: trackedShows, history: history, lookbackDays: lookbackDays)
         dayGroups = DayGrouping.group(episodes)
     }
 }

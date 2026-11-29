@@ -31,6 +31,9 @@ public enum DayBucket: Hashable, Sendable {
         case 0: return .today
         case 1: return .tomorrow
         case 2...6: return .weekday(formatted(date, "EEEE", calendar))
+        // More than about six months away (in practice, history a year back) carries
+        // its year, or last December would read as this coming one.
+        case let days where abs(days) > 180: return .date(formatted(date, "EEE, MMM d, yyyy", calendar))
         default: return .date(formatted(date, "EEE, MMM d", calendar))
         }
     }
