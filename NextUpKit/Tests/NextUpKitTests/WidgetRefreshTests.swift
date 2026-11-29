@@ -251,4 +251,43 @@ struct AirScheduleLookupFailureTests {
         #expect(show.airTime == "22:00")
         #expect(show.airTimeZone == "America/New_York")
     }
+
+    @Test func newShowWhoseLookupFailedIsTriedAgainNextRefresh() async {
+        // A freshly added show, looked up while TVmaze is rate limiting (a bulk import).
+        let show = TrackedShow(tmdbId: 6, title: "New Show")
+        let tmdb = APIClient(bearerToken: "t", session: StubURLProtocol.makeSession { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data("{\"tvdb_id\": 1234}".utf8))
+        })
+        let limited = TVMazeService(session: StubURLProtocol.makeSession { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 429, httpVersion: nil, headerFields: nil)!, Data())
+        })
+        await AirScheduleService(apiClient: tmdb, tvMazeService: limited).refreshSchedules(for: [show])
+        #expect(show.airScheduleCheckedAt == nil)
+
+        // Next refresh, TVmaze answers.
+        let ok = TVMazeService(session: StubURLProtocol.makeSession { request in
+            let body = #"{"id": 77, "schedule": {"time": "21:00"}, "network": {"country": {"timezone": "America/New_York"}}}"#
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data(body.utf8))
+        })
+        await AirScheduleService(apiClient: tmdb, tvMazeService: ok).refreshSchedules(for: [show])
+        #expect(show.airTime == "21:00")
+        #expect(show.tvmazeId == 77)
+        #expect(show.airScheduleCheckedAt != nil)
+    }
+
+    @Test func showWithNoTimeOnTvmazeIsNotAskedAgainEveryRefresh() async {
+        let show = TrackedShow(tmdbId: 7, title: "Streaming Show")
+        let tmdb = APIClient(bearerToken: "t", session: StubURLProtocol.makeSession { request in
+            (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data("{\"tvdb_id\": 99}".utf8))
+        })
+        let noTime = TVMazeService(session: StubURLProtocol.makeSession { request in
+            let body = #"{"id": 88, "schedule": {"time": ""}, "webChannel": {"country": null}}"#
+            return (HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, Data(body.utf8))
+        })
+
+        await AirScheduleService(apiClient: tmdb, tvMazeService: noTime).refreshSchedules(for: [show])
+
+        #expect(show.airTime == nil)
+        #expect(show.airScheduleCheckedAt != nil)
+    }
 }

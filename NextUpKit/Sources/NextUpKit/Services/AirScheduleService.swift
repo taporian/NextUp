@@ -30,14 +30,16 @@ public struct AirScheduleService: Sendable {
         let results = await lookUp(tmdbIds: pending.map(\.tmdbId))
 
         for show in pending {
-            if let result = results[show.tmdbId] {
-                show.tvdbId = result.tvdbId
-                show.tvmazeId = result.match?.tvmazeId
-                show.airTime = result.match?.schedule?.time
-                show.airTimeZone = result.match?.schedule?.timeZoneIdentifier
-            }
-            // Stamped even when the lookup found nothing, so it isn't retried on every
-            // refresh. A genuine network failure simply waits for the next interval.
+            // No result means the lookup failed (offline, or TVmaze's rate limit when
+            // many shows are added at once). Left unstamped, so the next refresh tries
+            // again rather than leaving a new show without its air time for a month.
+            guard let result = results[show.tmdbId] else { continue }
+            show.tvdbId = result.tvdbId
+            show.tvmazeId = result.match?.tvmazeId
+            show.airTime = result.match?.schedule?.time
+            show.airTimeZone = result.match?.schedule?.timeZoneIdentifier
+            // Stamped even when there was nothing to find (most streaming shows), so a
+            // show without a time isn't asked about again on every refresh.
             show.airScheduleCheckedAt = now
         }
     }
@@ -59,9 +61,12 @@ public struct AirScheduleService: Sendable {
         await withTaskGroup(of: (Int, Lookup?).self) { group in
             for tmdbId in tmdbIds {
                 group.addTask {
-                    guard let externalIds = try? await apiClient.send(Endpoint.tvShowExternalIds(tmdbId: tmdbId)) as ExternalIds,
-                          let tvdbId = externalIds.tvdbId else {
-                        return (tmdbId, nil)
+                    guard let externalIds = try? await apiClient.send(Endpoint.tvShowExternalIds(tmdbId: tmdbId)) as ExternalIds else {
+                        return (tmdbId, nil)  // failed: retried next refresh
+                    }
+                    // No TVDB id is a real answer: there's nothing to match on TVmaze.
+                    guard let tvdbId = externalIds.tvdbId else {
+                        return (tmdbId, Lookup(tvdbId: nil, match: nil))
                     }
                     // A failed request (rate limit, offline) is not "no air time". Report
                     // nothing, so the show keeps the slot it had instead of losing it.
