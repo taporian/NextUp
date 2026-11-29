@@ -39,9 +39,9 @@ is one I made and can defend.
 A codebase isn't good because of who typed it. It's good because it's structured, the
 boundaries hold, and someone can extend it six months later without breaking things. Here
 that means a real module boundary (the widget is a separate process, so shared logic lives
-in a package that imports no UI framework), 70 tests on the logic actually worth testing,
-regression tests named after the bugs that caused them, and comments that explain *why*
-rather than *what*.
+in a package that imports no UI framework), 112 tests on the logic actually worth testing,
+an end-to-end script that drives the real app, regression tests named after the bugs that
+caused them, and comments that explain *why* rather than *what*.
 
 If you want to judge the engineering rather than the typing, those are the places to look.
 
@@ -52,24 +52,52 @@ If you want to judge the engineering rather than the typing, those are the place
 - **Upcoming episodes**, grouped by day (Yesterday / Today / Tomorrow / weekday / date),
   with posters, season/episode numbers, network, a countdown, and the local air time.
 - **Correct air times in your timezone.** An HBO show airing Sunday 9pm New York is
-  Monday 4am in Beirut, and it's grouped under Monday — not Sunday.
-- **Opens on today.** The past week sits above; scroll up for it.
-- **A widget** in three sizes. It can't scroll, so it allocates its limited rows by
+  Monday 4am in Beirut, and it's grouped under Monday — not Sunday. Each episode uses its
+  own broadcast time when it differs from the show's usual slot (a special, a schedule
+  move), rather than one time per show.
+- **Opens on today, with a year of history above it.** Scroll up to reach any episode from
+  the past year. A **Jump to Today** button (⌘T) brings you back. Dates more than about six
+  months away show their year.
+- **Episode details on click.** Clicking an episode opens a sheet modelled on Plex's
+  episode page: the episode still, synopsis, runtime, content rating, director and writer,
+  and the cast and guest stars as round portraits.
+  - Click a portrait to open that person's IMDb page.
+  - Click the episode's rating to open the episode on IMDb.
+- **Show ratings** in the same sheet: IMDb and Rotten Tomatoes (critics and audience) for
+  most shows, IMDb and MyAnimeList for anime. Each opens its page on that site. These need
+  a free [MDBList](#ratings-optional) key and are hidden without one.
+- **A widget** in three sizes that keeps itself current. It refreshes on its own about
+  once an hour, so it stays right on days you never open the app, and its Today / Tomorrow
+  labels turn over at midnight. It can't scroll, so it allocates its limited rows by
   usefulness — today first, then tomorrow, then yesterday — rather than just showing the
   chronologically-first items.
-- **Works offline.** Every show caches its last-known data, so the list paints instantly on
-  launch and a failed refresh degrades to stale data instead of a blank screen.
+- **Works offline, and fast.** Every show caches its last-known data, so the list paints
+  instantly on launch and a failed refresh degrades to stale data instead of a blank
+  screen. Episode details, ratings and artwork are downloaded in the background for the
+  episodes around today and kept on disk, so a sheet opens complete, even offline, and
+  nothing is downloaded twice.
+- **Fits any window.** The sheet scales with the window and always stays inside it. The
+  list keeps its place while you resize. The window stops shrinking at the point where
+  everything still fits.
 - **Imports your tracked shows** from a [Showly](https://github.com/michaldrabik/showly-2-0)
   export, either from a file or automatically from Google Drive.
 
 ### Where the data comes from
 
-- **[TMDB](https://www.themoviedb.org)** for all schedule data and posters. Free, one
-  static API key, no login.
+- **[TMDB](https://www.themoviedb.org)** for all schedule data, posters, and the cast,
+  crew and IMDb ids behind the episode sheet. Free, one static API key, no login. Its
+  show endpoint names only the most recent episode, so the year of history comes from its
+  season lists instead. Those are downloaded once and kept on disk; only a show's current
+  season is fetched again, after a new episode airs.
 - **[TVmaze](https://www.tvmaze.com/api)** for one thing TMDB doesn't expose: what *time*
   a show airs, and in which timezone. Free, no API key, no account. Shows are matched by
   TVDB id rather than by name, because a name search matches the wrong show often enough
-  to put episodes on the wrong day. Looked up once per show and cached.
+  to put episodes on the wrong day. A show's usual slot is cached, and episodes in the
+  coming days are checked for their own time.
+- **[MDBList](https://mdblist.com)** *(optional)* for show ratings. It collects IMDb, Rotten
+  Tomatoes and MyAnimeList scores behind one free key, looked up by TMDB id. Ratings are
+  cached for three days, which keeps a typical library to a few dozen requests a day
+  against the free tier's 1,000.
 - **A local SwiftData store** for the list of shows you track. There's no free write-sync
   API to any tracker, so this list is the app's own source of truth.
 - **Showly exports** to seed that list. Showly is an Android Trakt client that can export
@@ -100,6 +128,7 @@ API application, so it was dropped entirely.
   and run this locally, but you do need *some* team for code signing, because the widget
   requires an App Group.
 - A free **TMDB** account for an API token.
+- *(Optional)* A free **MDBList** account, only if you want ratings.
 - *(Optional)* A Google account, only if you want Drive sync.
 
 ---
@@ -143,7 +172,8 @@ Get a free TMDB token: sign up at [themoviedb.org](https://www.themoviedb.org) �
 **Settings → API** → request an API key → copy the **API Read Access Token** (the long JWT,
 not the short v3 key). Put it in `tmdbAPIReadAccessToken`.
 
-Leave the Google value as the placeholder unless you're setting up Drive sync.
+Leave the MDBList and Google values as placeholders unless you want
+[ratings](#ratings-optional) or [Drive sync](#google-drive-sync-optional).
 
 ### 4. Build
 
@@ -157,7 +187,9 @@ a Showly export.
 
 To add the widget: right-click the desktop → **Edit Widgets** → search "NextUp".
 
-Running the tests:
+### Tests
+
+Unit tests cover the shared logic in `NextUpKit`:
 
 ```bash
 cd NextUpKit
@@ -166,6 +198,36 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
 `DEVELOPER_DIR` is required — without it the command-line toolchain can't load the SwiftData
 macro plugin and the build fails.
+
+End-to-end checks run against the app installed in `/Applications`:
+
+```bash
+./Scripts/e2e.sh
+```
+
+It drives the real app through the macOS Accessibility API. It presses buttons, resizes
+the window, opens and closes sheets, and quits with a sheet open. Every check reads real
+on-screen positions: "the sheet fits in the window" is measured, not assumed. It saves a
+screenshot of the window at each step. The terminal running it needs Accessibility access
+(**System Settings → Privacy & Security → Accessibility**), and it moves the NextUp window
+and the pointer while it runs, so leave the machine alone for the minute or two it takes.
+
+---
+
+## Ratings (optional)
+
+The episode sheet can show IMDb, Rotten Tomatoes and MyAnimeList ratings through
+[MDBList](https://mdblist.com), which is free. Skip this and the ratings row is simply
+hidden; everything else works.
+
+1. Go to [mdblist.com](https://mdblist.com) and click **Login** to sign in.
+2. Open [mdblist.com/preferences/#api](https://mdblist.com/preferences/#api) and create an
+   API key in the **API** section.
+3. Put it in `mdblistAPIKey` in `NextUp/Helpers/Secrets.swift`, then rebuild.
+
+These are ratings for the **whole show**: none of these sites rate individual episodes
+reliably. The sheet labels them "Show ratings" to keep them apart from the episode's own
+rating, which comes from TMDB.
 
 ---
 
@@ -245,12 +307,16 @@ Three targets:
 | Target | What it is |
 | --- | --- |
 | `NextUp` | The macOS app — SwiftUI, MVVM, SwiftData |
-| `NextUpWidget` | WidgetKit extension. Read-only: it never calls the network or touches the database |
+| `NextUpWidget` | WidgetKit extension. Never touches the database; refreshes from TMDB and TVmaze on its own |
 | `NextUpKit` | Local Swift package with all shared, testable logic. Imports no UI framework |
 
 The app and widget are separate processes, so they can't share a database. Instead the app
-writes a snapshot (episodes plus poster bytes) into shared App Group storage, and the widget
-just renders whatever it finds there. That one constraint drives most of the structure.
+writes two things into shared App Group storage: a snapshot to render (episodes plus poster
+bytes), and a plain copy of every tracked show. When the snapshot is over an hour old, the
+widget rebuilds unsaved copies of the shows and runs the app's own refresh code on them,
+then writes a new snapshot. The two can't disagree about what airs when, because they share
+the code that decides it. One refresh downloads about 0.3 MB, and ended or cancelled shows
+are skipped.
 
 Built with Swift 6 strict concurrency, async/await, and SwiftData. The only third-party
 dependency is [Kingfisher](https://github.com/onevcat/Kingfisher) for image caching.
@@ -268,8 +334,15 @@ Being honest about what isn't finished:
   only, so times come from TVmaze — which has them for broadcast networks but not for
   streaming services, who drop a batch at once. Those episodes show no time and sort to
   the front of their day rather than being given an invented one.
-- **Only one upcoming episode per show** is available from TMDB's show endpoint, which also
-  caps how far back the "past week" view can reach.
+- **Only one upcoming episode per show** is available from TMDB's show endpoint, so the
+  list shows each show's next episode rather than its whole upcoming schedule. The past
+  reaches back a year, from season lists.
+- **Ratings are for the whole show,** not the episode, and need an MDBList key. A very new
+  or obscure show MDBList doesn't know yet has no ratings row. A show counts as anime only
+  if MDBList lists a MyAnimeList entry for it.
+- **The episode's own rating is TMDB's,** often from only a handful of votes. It's hidden
+  below three votes. Clicking it opens the episode's IMDb page, but IMDb's own score for
+  the episode isn't shown.
 - No accessibility pass yet, and the UI has only really been exercised in dark mode.
 
 ---
@@ -290,7 +363,8 @@ Roughly in order. Each is meant to ship on its own.
   the target app's JSON format being handled, which is why the
   [format request](#where-the-data-comes-from) matters.
 - **Air-day notifications** — be told an episode is out without opening the app.
-- **Show detail view** — poster, overview, and recent episodes on tap.
+- **Show detail view** — the episode sheet exists; a show-level page with its seasons and
+  recent episodes doesn't yet.
 - **Menu bar item** — the next episode at a glance, without opening the window.
 - **Search and filter** the list.
 - **Calendar month view** — worth noting this stays low priority: TMDB exposes only one
