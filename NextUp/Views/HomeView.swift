@@ -13,6 +13,8 @@ struct HomeView: View {
     @State private var isSettingsPresented = false
     /// The episode whose detail sheet is open, if any.
     @State private var selectedEpisode: UpcomingEpisode?
+    /// Closes the episode sheet on a click outside it, while it's open.
+    @State private var outsideClickMonitor = OutsideClickMonitor()
     /// The window's size, which the episode sheet scales to.
     @State private var windowSize: CGSize = .zero
     @State private var isListRevealed = false
@@ -77,6 +79,15 @@ struct HomeView: View {
                 }
                 .sheet(item: $selectedEpisode) { episode in
                     EpisodeDetailView(upcomingEpisode: episode, windowSize: windowSize)
+                }
+                // A click outside the episode sheet closes it, like the ✕ or Esc. Only
+                // this sheet: Settings has fields a stray click shouldn't throw away.
+                .onChange(of: selectedEpisode == nil) { _, isClosed in
+                    if isClosed {
+                        outsideClickMonitor.stop()
+                    } else {
+                        outsideClickMonitor.start { selectedEpisode = nil }
+                    }
                 }
         }
         .frame(minWidth: Self.minimumWindowSize.width, minHeight: Self.minimumWindowSize.height)
@@ -193,16 +204,10 @@ struct HomeView: View {
             // A lazy list re-estimates row heights on resize, and when rows change, and
             // would jump. Put the row that was at the top back where it was.
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { anchorKeeper.recordViewport(height: $0) }
-            // The anchor is taken only from a real scroll: the offset moved while the
-            // view's size and content stayed the same. A resize, or rows being added,
-            // move the offset too, and taking the anchor then saved the jumped spot.
-            .onScrollGeometryChange(for: ScrollGeometry.self) { $0 } action: { old, new in
-                guard isListRevealed, old.containerSize == new.containerSize, old.contentSize == new.contentSize,
-                      old.contentOffset != new.contentOffset else { return }
-                anchorKeeper.capture()
-            }
-            .onScrollPhaseChange { _, newPhase in
-                if isListRevealed, newPhase == .idle { anchorKeeper.capture() }
+            // The keeper decides whether an offset change was the user scrolling (see
+            // ScrollAnchorKeeper); a resize moves the offset too.
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, _ in
+                if isListRevealed { anchorKeeper.scrolled() }
             }
             .onChange(of: windowSize) { restoreAnchor(proxy) }
             // A refresh or a background history download can add rows above.
@@ -258,7 +263,7 @@ struct HomeView: View {
     private func captureAnchorAfterScroll() {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
-            anchorKeeper.capture(force: true)
+            anchorKeeper.capture()
         }
     }
 

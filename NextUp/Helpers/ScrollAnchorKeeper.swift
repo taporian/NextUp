@@ -10,13 +10,19 @@ import SwiftUI
 ///
 /// - each built row reports where it sits in the scroll view, and is dropped when the
 ///   list stops showing it;
-/// - when a scroll finishes (the user's, or one of the app's own), the first row
-///   starting inside the view, and its distance from the top edge, become the anchor;
-/// - on every resize, that row is scrolled back to the same distance.
+/// - after the user scrolls (or the app scrolls on its own, for "Today"), the first row
+///   starting inside the view, its distance from the top edge, and its height become
+///   the anchor;
+/// - on every resize, and when rows change, that row is scrolled back to the same
+///   distance.
 ///
-/// The anchor is taken only when a scroll *finishes*, never from offset changes: a
-/// resize moves the offset too, before the app hears about the resize, and reading
-/// the anchor then saved the already-jumped spot.
+/// The hard part is telling a scroll from a resize: both move the scroll offset, and
+/// a resize's jump arrives before the app hears about the resize. Every guess based on
+/// the offset (timing windows, comparing sizes) either saved a jumped position or
+/// missed a real scroll. So it looks at what the user did instead: an offset change
+/// counts as scrolling only right after a scroll-wheel or trackpad event, or a mouse
+/// drag that isn't resizing the window (dragging the scroll bar). A resize produces
+/// neither.
 ///
 /// Not observable on purpose: rows report on every scroll, and that must not re-render.
 @MainActor
@@ -26,10 +32,24 @@ final class ScrollAnchorKeeper {
     /// already have scrolled the row away, and its frame with it.
     private var anchor: (id: String, offset: CGFloat, height: CGFloat)?
     private var viewportHeight: CGFloat = 0
-    /// The list keeps correcting its estimates for a few passes after a resize or a
-    /// restore. Those offset changes look like scrolling, so for a moment after one,
-    /// only an explicit capture (`force`) may move the anchor.
-    private var settlingUntil = Date.distantPast
+    /// When the user last did something that scrolls.
+    private var lastUserScroll = Date.distantPast
+    private var eventMonitor: Any?
+
+    /// How long after a scroll event the offset changes it causes keep arriving,
+    /// momentum included between events.
+    private static let userScrollWindow: TimeInterval = 0.4
+
+    init() {
+        eventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .leftMouseDragged]) { [weak self] event in
+            // A drag that resizes the window is not a scroll.
+            let isResizeDrag = event.type == .leftMouseDragged && event.window?.inLiveResize == true
+            if !isResizeDrag {
+                MainActor.assumeIsolated { self?.lastUserScroll = Date() }
+            }
+            return event
+        }
+    }
 
     func record(row id: String, frame: CGRect) { rowFrames[id] = frame }
 
@@ -40,11 +60,16 @@ final class ScrollAnchorKeeper {
 
     func recordViewport(height: CGFloat) { viewportHeight = height }
 
-    /// Takes the anchor from where the rows are now. Call it when a scroll has
-    /// finished. Rows report their frames in the same pass, so it reads them once
-    /// that pass is done.
-    func capture(force: Bool = false) {
-        guard force || Date() >= settlingUntil else { return }
+    /// The scroll offset changed. Taken as the new anchor only if the user is scrolling.
+    func scrolled() {
+        guard Date().timeIntervalSince(lastUserScroll) < Self.userScrollWindow else { return }
+        capture()
+    }
+
+    /// Takes the anchor from where the rows are now: after a user scroll, or after one
+    /// of the app's own scrolls has landed. Rows report their frames in the same pass,
+    /// so it reads them once that pass is done.
+    func capture() {
         DispatchQueue.main.async { [self] in
             if let top = topRow() { anchor = top }
         }
@@ -52,22 +77,15 @@ final class ScrollAnchorKeeper {
 
     /// Puts the anchored row back where it was.
     func restore(using proxy: ScrollViewProxy) {
-        settlingUntil = Date().addingTimeInterval(0.5)
         guard let anchor, viewportHeight > anchor.height else { return }
-        let rowHeight = anchor.height
         // `scrollTo` aligns the same unit point of the row and of the viewport, so the
         // point that leaves the row `offset` below the top edge is offset / (view − row).
-        let unit = anchor.offset / (viewportHeight - rowHeight)
+        let unit = anchor.offset / (viewportHeight - anchor.height)
         var transaction = Transaction()
         transaction.disablesAnimations = true
         withTransaction(transaction) {
             proxy.scrollTo(anchor.id, anchor: UnitPoint(x: 0, y: unit))
         }
-    }
-
-    func reset() {
-        rowFrames = [:]
-        anchor = nil
     }
 
     private func topRow() -> (id: String, offset: CGFloat, height: CGFloat)? {

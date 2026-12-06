@@ -97,6 +97,26 @@ check(abs(widthAfter - widthBefore) > 20, "sheet resized with the window while o
 checkSheetFits("1000×700")
 screenshot("03-sheet-medium", pid: pid)
 
+step("Clicking outside the sheet closes it")
+if let sheetFrame = sheet().flatMap(frame), let windowFrame = frame(window) {
+    // A point in the window but outside the sheet: left of it, halfway down, over the
+    // list, where a card would sit.
+    let outside = CGPoint(x: (windowFrame.minX + sheetFrame.minX) / 2, y: sheetFrame.midY)
+    running.activate()
+    wait(0.4)
+    let cardsUnderPointer = byIdentifier(window, "episodeCard").contains { frame($0)?.contains(outside) == true }
+    for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+        CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: outside, mouseButton: .left)?.post(tap: .cghidEventTap)
+        wait(0.05)
+    }
+    check(waitFor(5, { sheet() == nil ? true : nil }) == true, "a click on the window behind the sheet closes it")
+    wait(1)
+    check(sheet() == nil, "that click doesn't also open the episode under it\(cardsUnderPointer ? "" : " (no card was under it)")")
+    // Reopen for the close-button checks below.
+    _ = openFirstVisibleCard()
+    wait(2)
+}
+
 step("Smallest window")
 setSize(window, CGSize(width: 250, height: 300))
 wait(1.5)
@@ -169,10 +189,22 @@ check(oldest.contains("2025"), "scrolling to the top reaches last year")
 screenshot("05-past-year-top", pid: pid)
 
 // Part way back into the history, where the list has rows it hasn't built yet
-// both above and below.
+// both above and below. The jump there sets the scroll bar directly (no user does
+// that), then a few real scroll-wheel events settle it, as a person scrolling would.
 if let area = scrollArea(), let bar: AXUIElement = attr(area, kAXVerticalScrollBarAttribute) {
     AXUIElementSetAttributeValue(bar, kAXValueAttribute as CFString, 0.45 as CFNumber)
-    wait(1.5)
+    wait(1)
+}
+running.activate()
+wait(0.4)
+if let areaFrame = scrollArea().flatMap(frame) {
+    let over = CGPoint(x: areaFrame.midX, y: areaFrame.midY)
+    CGEvent(mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: over, mouseButton: .left)?.post(tap: .cghidEventTap)
+    for _ in 0..<6 {
+        CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -40, wheel2: 0, wheel3: 0)?.post(tap: .cghidEventTap)
+        wait(0.05)
+    }
+    wait(1.2)
 }
 checkResizeKeepsPlace("in the history")
 
